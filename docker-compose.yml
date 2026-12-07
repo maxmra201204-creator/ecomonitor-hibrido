@@ -1,0 +1,30 @@
+# docker compose up --build                     dashboard en http://localhost:8000
+# ECO_ESCENARIO=contingencia docker compose up  PM2.5 y PM10 suben a los 60 s (alertas)
+#
+# Con estaciones reales por USB y la API real de Open-Meteo:
+#   docker compose --profile hardware up --build eco-hardware
+services:
+  ecomonitor:
+    build: .
+    container_name: ecomonitor
+    ports:
+      - "8000:8000"
+    environment:
+      ECO_ESCENARIO: ${ECO_ESCENARIO:-normal}
+      ECO_INICIO: ${ECO_INICIO:-60}
+
+  eco-hardware:
+    build: .
+    profiles: ["hardware"]
+    ports:
+      - "8000:8000"
+    devices:
+      - "/dev/ttyUSB0:/dev/ttyUSB0"
+      - "/dev/ttyUSB1:/dev/ttyUSB1"
+    environment:
+      SIMULADORES: "0"
+      ECO_PUERTO_AIRE: /dev/ttyUSB0
+      ECO_PUERTO_CLIMA: /dev/ttyUSB1
+      ECO_API_AIRE_BASE: https://air-quality-api.open-meteo.com
+      ECO_API_CLIMA_BASE: https://api.open-meteo.com
+      ECO_API_PERIODO: "300"

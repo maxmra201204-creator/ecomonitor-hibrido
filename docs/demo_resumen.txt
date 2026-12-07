@@ -1,0 +1,11 @@
+api-aire        no2     6     37.4    39.2
+api-aire        o3      6     61.6    65.0
+api-aire        pm10    6     38.3    41.6
+api-aire        pm25    6     23.2    24.9
+api-clima       hum     6     50.2    52.7
+api-clima       temp    6     18.2    19.4
+estacion-aire   co2    43    595.0   644.0
+estacion-aire   pm10   43     29.0   128.1
+estacion-aire   pm25   43     16.9    71.8
+estacion-clima  hum    12     45.5    46.5
+estacion-clima  temp   12     22.5    23.0

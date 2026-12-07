@@ -1,0 +1,77 @@
+
+== protocolo: CRC-16/CCITT-FALSE y tramas
+   ok    CRC de "123456789" = 0x29B1 (valor de referencia)
+   ok    trama valida: $MED,7,pm25=18.4,pm10=31.0*8648
+   ok    un byte cambiado -> trama rechazada
+   ok    basura antes de la trama -> se recupera desde el ultimo $
+   (0.0 s)
+
+== simultaneidad: 2 puertos seriales + 2 APIs (API lenta, 1.5 s por respuesta)
+   ok    estacion-aire: en_linea (9600 8N1 · PMS-CO2 v2.1)
+   ok    estacion-clima: en_linea (19200 8N1 · THS-20 v1.4)
+   ok    api-aire: en_linea (HTTP 200)
+   ok    api-clima: en_linea (HTTP 200)
+   ok    estacion-aire: 8 mediciones de PM2.5 en 8 s (1 por segundo)
+   ok    estacion-clima: 9 mediciones de temperatura en 8 s
+   ok    APIs: 3 respuestas de aire y 3 de clima
+   ok    mientras la API tarda 1.5 s, la estacion de aire sigue llegando cada 1.02 s como maximo
+   ok    ninguna vuelta del ciclo se bloquea: la mas larga duro 101.9 ms
+   ok    latencia medida de la API: 1795.8 ms
+   ok    el panel muestra PM2.5 de 2 fuentes: api-aire y estacion-aire
+   (9.7 s)
+
+== ruido en la linea: 30 % de tramas con un bit cambiado
+   ok    la estacion danio 6 de las 12 tramas que recibio el recolector
+   ok    el recolector detecto las 6 por CRC: todas
+   ok    ningun valor alterado llego a la base de datos
+   (10.3 s)
+
+== formato incorrecto: la estacion de clima espera 19200 y el puerto se abre a 9600
+   ok    estacion-clima: error_config (la estacion rechazo el formato 9600 8N1)
+   ok    no se guardo ninguna lectura de clima
+   ok    la estacion de aire sigue funcionando: 12 lecturas
+   (3.1 s)
+
+== silencio: la estacion de clima deja de medir a los 3 s (puerto abierto)
+   ok    estacion-clima: sin_respuesta (sin mediciones desde hace 3.1 s)
+   ok    despues del silencio de clima llegaron 5 mediciones mas de aire
+   (8.1 s)
+
+== desconexion y reconexion: la estacion de aire desaparece a los 3 s y vuelve a los 6 s
+   estados: iniciando -> configurando (9600 8N1) | configurando -> en_linea (9600 8N1 · PMS-CO2 v2.1) | en_linea -> desconectado (el dispositivo se desconecto) | desconectado -> desconectado (no existe /tmp/ttyT_AIRE) | desconectado -> configurando (9600 8N1) | configurando -> en_linea (9600 8N1 · PMS-CO2 v2.1)
+   ok    se detecto la desconexion
+   ok    se reconecto solo: en_linea, reconexiones=1
+   ok    la estacion de clima no se interrumpio: 12 mediciones en 11 s
+   (11.2 s)
+
+== API caida: responde 503 entre los 2 y 6 s
+   estados: iniciando -> configurando (primera consulta) | configurando -> en_linea (HTTP 200) | en_linea -> error (HTTP 503; reintento en 1 s) | error -> error (HTTP 503; reintento en 2 s) | error -> en_linea (HTTP 200)
+   ok    el error HTTP 503 quedo registrado
+   ok    reintentos con espera creciente (1 s, 2 s, ...)
+   ok    la API se recupero: en_linea
+   ok    la estacion serial no se entero de la falla: hueco maximo 1.01 s
+   (12.2 s)
+
+== contingencia: PM2.5 y PM10 suben a partir de los 2 s
+   ALERTA AVISO estacion-aire pm25: promedio 26.7 >= 25.0 µg/m³
+   ALERTA AVISO estacion-aire pm10: promedio 55.9 >= 50.0 µg/m³
+   alerta estacion-aire pm25 sube a CRITICO: promedio 53.2
+   ok    una sola alerta de PM2.5 (no una por lectura)
+   ok    la alerta de PM2.5 escalo a critico y sigue abierta (maximo 59.0 µg/m³)
+   ok    una alerta de PM10
+   ok    sin alerta de CO2 (no subio)
+   (12.1 s)
+
+== umbrales: promedio movil e histeresis
+   ok    el pico aislado de 40 no abre alerta (promedio 24); la subida sostenida si: 1 alerta
+   ok    se abrio en t=5 (promedio de 5 lecturas = 26.0 >= 25)
+   ok    siguio abierta con el promedio en 24-25 y se cerro en t=13 (promedio 22.4 < 22.5): sin parpadeo
+   (0.0 s)
+
+== panel: deteccion de recolector detenido
+   ok    publicado hace 5 s: se muestra el estado real
+   ok    publicado hace 11 s: recolector_detenido
+   ok    variable desconocida rechazada
+   (0.0 s)
+
+40 verificaciones correctas, 0 fallas

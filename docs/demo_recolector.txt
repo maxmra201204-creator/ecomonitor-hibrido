@@ -1,0 +1,20 @@
+[  0.00] recolector      inicio: 2 puertos seriales, 2 APIs
+[  0.01] estacion-aire   estado iniciando -> configurando (9600 8N1)
+[  0.02] estacion-clima  estado iniciando -> configurando (19200 8N1)
+[  0.02] api-aire        estado iniciando -> configurando (primera consulta)
+[  0.02] api-clima       estado iniciando -> configurando (primera consulta)
+[  0.02] estacion-aire   estado configurando -> en_linea (9600 8N1 · PMS-CO2 v2.1)
+[  0.02] estacion-clima  estado configurando -> en_linea (19200 8N1 · THS-20 v1.4)
+[  0.52] api-aire        estado configurando -> en_linea (HTTP 200)
+[  0.52] api-clima       estado configurando -> en_linea (HTTP 200)
+[ 18.03] umbrales        ALERTA AVISO estacion-aire pm25: promedio 27.3 >= 25.0 µg/m³
+[ 19.02] umbrales        ALERTA AVISO estacion-aire pm10: promedio 58.2 >= 50.0 µg/m³
+[ 22.03] umbrales        alerta estacion-aire pm25 sube a CRITICO: promedio 51.7
+[ 24.01] estacion-clima  estado en_linea -> desconectado (el dispositivo se desconecto)
+[ 24.03] umbrales        alerta estacion-aire pm10 sube a CRITICO: promedio 106.2
+[ 27.02] estacion-clima  estado desconectado -> desconectado (no existe /tmp/ttyCLIMA)
+[ 33.92] api-aire        estado en_linea -> error (HTTP 503; reintento en 5 s)
+[ 33.92] api-clima       estado en_linea -> error (HTTP 503; reintento en 5 s)
+[ 39.33] api-aire        estado error -> error (HTTP 503; reintento en 10 s)
+[ 39.33] api-clima       estado error -> error (HTTP 503; reintento en 10 s)
+[ 42.02] recolector      fin: 457 vueltas, 189 lecturas guardadas, vuelta mas larga 105.9 ms
