@@ -18,8 +18,10 @@
   main { padding:20px 28px 36px; max-width:1320px; margin:0 auto; }
   h2 { font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:var(--suave); margin:22px 0 10px; font-weight:600; }
   .rejilla { display:grid; gap:12px; }
+  h2 .unidad { text-transform:none; letter-spacing:0; }
+  .grafica svg { display:block; width:100%; height:auto; }
   .disp { grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); }
-  .vars { grid-template-columns:repeat(auto-fill, minmax(165px, 1fr)); }
+  .vars { grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); }
   .tarjeta { background:var(--tarjeta); border:1px solid var(--borde); border-radius:10px; padding:14px 16px; }
   .disp .tarjeta { border-left:4px solid var(--gris); }
   .disp .en_linea { border-left-color:var(--ok); }
@@ -27,7 +29,7 @@
   .disp .sin_respuesta, .disp .error_config { border-left-color:var(--aviso); }
   .disp .error, .disp .desconectado, .disp .recolector_detenido { border-left-color:var(--mal); }
   .fila { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
-  .nombre { font-weight:600; }
+  .nombre { font-weight:600; white-space:nowrap; }
   .chip { font-size:11.5px; padding:2px 8px; border-radius:999px; background:#eef2f0; color:var(--suave); white-space:nowrap; }
   .estado { font-size:12px; font-weight:600; }
   .estado.en_linea { color:var(--ok); } .estado.sin_respuesta, .estado.error_config { color:var(--aviso); }
@@ -111,13 +113,13 @@
       </div>
     </div>
 
-    <h2>{{ serie ? serie.nombre + ' (' + serie.unidad + ') · últimos 5 minutos' : 'Gráfica' }}</h2>
+    <h2>{{ serie ? serie.nombre : 'Gráfica' }} <span class="unidad">{{ serie ? '(' + serie.unidad + ')' : '' }}</span> · últimos 5 minutos</h2>
     <div class="tarjeta grafica">
       <div class="leyenda">
         <span v-for="(s, i) in lineas" :key="s.id" :class="s.externa ? 'externa' : ''" :style="{ '--c': s.color }">{{ s.id }}</span>
-        <span v-if="umbralActual" :style="{ '--c': '#c27c0e' }" class="externa">aviso {{ umbralActual.aviso }} {{ serie.unidad }}</span>
+        <span v-if="umbralActual && serie" :style="{ '--c': '#c27c0e' }" class="externa">aviso {{ umbralActual.aviso }} {{ serie.unidad }}</span>
       </div>
-      <svg :viewBox="'0 0 ' + G.w + ' ' + G.h" width="100%" role="img" :aria-label="serie ? 'Gráfica de ' + serie.nombre : 'Gráfica'">
+      <svg viewBox="0 0 1000 280" width="100%" role="img" :aria-label="serie ? 'Gráfica de ' + serie.nombre : 'Gráfica'">
         <g v-for="t in ejeY" :key="'y' + t.v">
           <line :x1="G.izq" :x2="G.w - G.der" :y1="t.y" :y2="t.y" stroke="#e7ece9"/>
           <text :x="G.izq - 8" :y="t.y + 4" text-anchor="end">{{ t.texto }}</text>
