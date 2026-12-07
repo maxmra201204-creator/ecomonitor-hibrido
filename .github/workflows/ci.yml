@@ -1,0 +1,72 @@
+name: ecomonitor
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  probar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir imagen (corre php artisan test y las pruebas del recolector)
+        run: docker build -t ecomonitor .
+
+      - name: Instalar Playwright (antes de arrancar, para no mover los tiempos de la demo)
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+
+      - name: Levantar la plataforma (contingencia de PM a los 45 s)
+        run: |
+          docker run -d --name eco -p 8000:8000 -e ECO_ESCENARIO=contingencia -e ECO_INICIO=45 ecomonitor
+          for i in $(seq 1 60); do
+            if curl -sf localhost:8000/api/estado | python3 -c "import json,sys; d=json.load(sys.stdin)['dispositivos']; sys.exit(0 if len(d)==4 and all(x['estado']=='en_linea' for x in d) else 1)"; then
+              echo "4 dispositivos en linea despues de $i s"; exit 0
+            fi
+            sleep 1
+          done
+          docker logs eco; exit 1
+
+      - name: Fase 1 - operacion normal
+        run: |
+          mkdir -p capturas
+          sleep 25
+          python docker/capturas.py http://localhost:8000 capturas normal
+          curl -s localhost:8000/api/estado | python3 -m json.tool > capturas/normal_estado.json
+
+      - name: Fase 2 - contingencia (PM2.5 y PM10 suben)
+        run: |
+          sleep 40
+          python docker/capturas.py http://localhost:8000 capturas contingencia
+          curl -s localhost:8000/api/estado | python3 -m json.tool > capturas/contingencia_estado.json
+          curl -s localhost:8000/api/alertas | python3 -m json.tool > capturas/contingencia_alertas.json
+          python3 -c "import json; a=json.load(open('capturas/contingencia_alertas.json')); assert any(x['variable']=='pm25' for x in a), 'no hubo alerta de PM2.5'; print(len(a), 'alertas')"
+
+      - name: Fase 3 - fallas (se desconecta la estacion de clima y se cae la API)
+        run: |
+          docker exec eco pkill -f "tipo clima"
+          docker exec eco pkill -f api_terceros.py
+          sleep 12
+          python docker/capturas.py http://localhost:8000 capturas fallas
+          curl -s localhost:8000/api/estado | python3 -m json.tool > capturas/fallas_estado.json
+          python3 - <<'PY'
+          import json
+          d = {x['id']: x['estado'] for x in json.load(open('capturas/fallas_estado.json'))['dispositivos']}
+          print(d)
+          assert d['estacion-clima'] == 'desconectado', d
+          assert d['api-aire'] == 'error' and d['api-clima'] == 'error', d
+          assert d['estacion-aire'] == 'en_linea', d
+          PY
+
+      - name: Bitacora del recolector
+        if: always()
+        run: docker logs eco > capturas/bitacora_contenedor.txt 2>&1 || true
+
+      - name: Subir capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-ecomonitor
+          path: capturas/
